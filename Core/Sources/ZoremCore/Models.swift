@@ -102,6 +102,10 @@ public struct Trip: Codable, Hashable, Sendable {
     }
 }
 
+/// Wraps text a person typed in Unicode isolates (U+2068, U+2069), so a Latin name inside a Hebrew
+/// sentence, or the other way round, keeps its own direction and never moves the words around it.
+public func isolate(_ text: String) -> String { text.isEmpty ? "" : "\u{2068}\(text)\u{2069}" }
+
 /// Finds the trip code in a share link (…/he/trip/abc234) or in a code typed by hand.
 public func tripCode(from input: String) -> String? {
     let text = input.trimmingCharacters(in: .whitespacesAndNewlines)

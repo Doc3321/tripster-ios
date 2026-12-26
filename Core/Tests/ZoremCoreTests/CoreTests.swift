@@ -22,6 +22,12 @@ private let tripJSON = #"{"code":"abc234","title":"Greece","emoji":"lake","stage
     #expect(tripCode(from: "שלום") == nil)
 }
 
+@Test func keepsTypedNamesInTheirOwnDirection() {
+    #expect(isolate("Eilat 2027") == "\u{2068}Eilat 2027\u{2069}")
+    #expect("לנעול על \(isolate("Rome"))?" == "לנעול על \u{2068}Rome\u{2069}?")
+    #expect(isolate("").isEmpty)
+}
+
 @Test func fallsBackToTheOtherLanguage() {
     #expect(Localized(he: "", en: "Athens").text(.he) == "Athens")
     #expect(Localized(he: "אתונה", en: "Athens").text(.he) == "אתונה")

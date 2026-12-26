@@ -90,8 +90,8 @@ struct TripRoom: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if let trip {
-                    Headline(first: trip.title + ".", second: prompt(trip.stage))
-                    Text(trip.members.map(\.name).joined(separator: ", ")).foregroundStyle(Theme.muted)
+                    Headline(first: isolate(trip.title) + ".", second: prompt(trip.stage))
+                    Text(trip.members.map { isolate($0.name) }.joined(separator: ", ")).foregroundStyle(Theme.muted)
                     ShareLink(item: model.shareURL(code)) { Text(copy("להזמין חברים", "Invite friends")) }.buttonStyle(PillStyle())
                     ForEach(Stage.allCases.filter { $0 != .decided && past($0, trip.stage) }, id: \.self) { stage in
                         LabeledContent(label(stage), value: trip.leader(for: stage)?.label ?? copy("לא הוחלט", "Not decided"))
@@ -137,7 +137,7 @@ struct TripRoom: View {
         }.disabled(busy || draft.trimmed.isEmpty)
         if trip.me?.isOrganizer == true {
             Button(copy("לנעול ולהמשיך", "Lock and continue")) { confirmingLock = true }.disabled(busy || trip.leader(for: trip.stage) == nil)
-                .confirmationDialog(copy("לנעול על \(trip.leader(for: trip.stage)?.label ?? "")? אי אפשר לחזור אחורה.", "Lock in \(trip.leader(for: trip.stage)?.label ?? "")? You can't go back."), isPresented: $confirmingLock, titleVisibility: .visible) {
+                .confirmationDialog(copy("לנעול על \(isolate(trip.leader(for: trip.stage)?.label ?? ""))? אי אפשר לחזור אחורה.", "Lock in \(isolate(trip.leader(for: trip.stage)?.label ?? ""))? You can't go back."), isPresented: $confirmingLock, titleVisibility: .visible) {
                     Button(copy("לנעול", "Lock")) { run { try await model.api.lock(code) } }
                 }
         }
