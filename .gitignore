@@ -1,0 +1,10 @@
+Chronos.xcodeproj/
+build/
+Chronos/Info.plist
+Chronos/Chronos.entitlements
+Widgets/Info.plist
+Widgets/ChronosWidgets.entitlements
+.DS_Store
+
+.fixtures/
+Core/.build/

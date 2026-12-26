@@ -1,0 +1,53 @@
+# XcodeGen spec. CI generates the Xcode project on a macOS runner. The site address comes from the
+# ZOREM_HOST build setting (a CI secret), never from source.
+name: Zorem
+options:
+  bundleIdPrefix: com.doc3321
+  deploymentTarget: { iOS: "18.0" }
+  developmentLanguage: he
+packages:
+  ZoremCore: { path: Core }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: "$(ZOREM_TEAM_ID)"
+    ZOREM_HOST: ""
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Zorem:
+    type: application
+    platform: iOS
+    sources: [Zorem]
+    dependencies: [{ package: ZoremCore }]
+    info:
+      path: Zorem/Info.plist
+      properties:
+        CFBundleDisplayName: Zorem
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: he
+        CFBundleLocalizations: [he, en]
+        UILaunchScreen: { UIColorName: LaunchBackground }
+        CFBundleURLTypes: [{ CFBundleURLName: com.doc3321.zorem, CFBundleURLSchemes: [zorem] }]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        ITSAppUsesNonExemptEncryption: false
+        ZoremBaseURL: "https://$(ZOREM_HOST)"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.doc3321.zorem
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  ZoremUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ZoremUITests]
+    dependencies: [{ target: Zorem }]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.doc3321.zorem.uitests, TEST_TARGET_NAME: Zorem, GENERATE_INFOPLIST_FILE: YES }
+schemes:
+  Zorem:
+    build: { targets: { Zorem: all, ZoremUITests: [test] } }
+    test: { targets: [ZoremUITests] }
